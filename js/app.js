@@ -37,6 +37,8 @@ const AudioManager = {
   fadeInterval: null,
   unlockModal: null,
   unlocked: false,
+  modalVisible: false,
+  unlockHandler: null,
 
   init() {
     this.birthdaySong = document.getElementById('birthday-song');
@@ -46,13 +48,13 @@ const AudioManager = {
     this.loveSong.volume = 0;
   },
 
-  async playBirthday() {
+  playBirthdaySync() {
     try {
-      if (this.birthdaySong.paused) {
-        await this.birthdaySong.play();
-      }
+      const promise = this.birthdaySong.play();
       this.unlocked = true;
-      this.hideUnlockModal();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch((err) => console.warn('Birthday song playback:', err.message));
+      }
       return true;
     } catch (err) {
       console.warn('Birthday song autoplay blocked:', err.message);
@@ -60,22 +62,64 @@ const AudioManager = {
     }
   },
 
+  async playBirthday() {
+    if (!this.birthdaySong.paused) {
+      this.unlocked = true;
+      this.hideUnlockModal();
+      return true;
+    }
+    const played = this.playBirthdaySync();
+    if (played) this.hideUnlockModal();
+    return played;
+  },
+
+  removeUnlockListeners() {
+    if (!this.unlockModal || !this.unlockHandler) return;
+    const opts = { capture: true };
+    this.unlockModal.removeEventListener('touchend', this.unlockHandler, opts);
+    this.unlockModal.removeEventListener('click', this.unlockHandler, opts);
+    const btn = document.getElementById('btn-audio-start');
+    if (btn) {
+      btn.removeEventListener('touchend', this.unlockHandler, opts);
+      btn.removeEventListener('click', this.unlockHandler, opts);
+    }
+    this.unlockHandler = null;
+  },
+
   showUnlockModal() {
-    if (this.unlocked || !this.unlockModal) return;
+    if (this.unlocked || !this.unlockModal || this.modalVisible) return;
+    this.modalVisible = true;
     this.unlockModal.classList.remove('hidden');
 
-    const dismiss = async () => {
-      const played = await this.playBirthday();
-      if (played) {
-        this.hideUnlockModal();
+    let handled = false;
+    this.unlockHandler = (event) => {
+      if (handled) return;
+      handled = true;
+
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
       }
+
+      // Must call play() synchronously inside the user gesture (critical for iOS)
+      this.playBirthdaySync();
+      this.hideUnlockModal();
+      this.removeUnlockListeners();
     };
 
-    this.unlockModal.addEventListener('pointerdown', dismiss, { once: true });
-    this.unlockModal.addEventListener('keydown', dismiss, { once: true });
+    const opts = { capture: true, passive: false };
+    this.unlockModal.addEventListener('touchend', this.unlockHandler, opts);
+    this.unlockModal.addEventListener('click', this.unlockHandler, opts);
+
+    const btn = document.getElementById('btn-audio-start');
+    if (btn) {
+      btn.addEventListener('touchend', this.unlockHandler, opts);
+      btn.addEventListener('click', this.unlockHandler, opts);
+    }
   },
 
   hideUnlockModal() {
+    this.modalVisible = false;
     if (this.unlockModal) {
       this.unlockModal.classList.add('hidden');
     }
@@ -85,19 +129,14 @@ const AudioManager = {
     const played = await this.playBirthday();
     if (played) return;
 
-    const onReady = async () => {
-      const retry = await this.playBirthday();
-      if (!retry) this.showUnlockModal();
+    const tryShowModal = () => {
+      if (this.birthdaySong.paused && !this.unlocked) {
+        this.showUnlockModal();
+      }
     };
 
-    this.birthdaySong.addEventListener('canplaythrough', onReady, { once: true });
-
-    setTimeout(async () => {
-      if (this.birthdaySong.paused && !this.unlocked) {
-        const retry = await this.playBirthday();
-        if (!retry) this.showUnlockModal();
-      }
-    }, 800);
+    this.birthdaySong.addEventListener('canplaythrough', tryShowModal, { once: true });
+    setTimeout(tryShowModal, 800);
   },
 
   fadeOut(song, duration = 2000) {

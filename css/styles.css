@@ -167,10 +167,12 @@ button {
   justify-content: center;
   padding: 1.5rem;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .audio-unlock.hidden {
-  display: none;
+  display: none !important;
 }
 
 .audio-unlock-backdrop {
@@ -179,6 +181,7 @@ button {
   background: rgba(61, 44, 44, 0.35);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
 .audio-unlock-card {
@@ -191,6 +194,17 @@ button {
   width: 100%;
   animation: modal-float 3s ease-in-out infinite;
   box-shadow: 0 0 60px var(--gold-glow), var(--shadow-soft);
+  pointer-events: auto;
+}
+
+.btn-audio-start {
+  opacity: 1;
+  animation: btn-pulse 2.5s ease-in-out infinite;
+  margin: 0.5rem auto 1rem;
+  min-height: 52px;
+  min-width: 220px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .audio-unlock-heart {
