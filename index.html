@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A special birthday surprise, made with love">
+  <title>Happy Birthday My Love ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-heart">❤</div>
+      <p class="preloader-text">Preparing your surprise...</p>
+      <div class="preloader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- Ambient background -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="particles" class="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Audio -->
+  <audio id="birthday-song" src="music/landing-song.mp3" loop preload="auto" autoplay playsinline></audio>
+  <audio id="love-song" src="music/love-song.mp3" loop preload="auto" playsinline></audio>
+  <script>
+    (function () {
+      var song = document.getElementById('birthday-song');
+      if (!song) return;
+      song.volume = 0.6;
+    })();
+  </script>
+
+  <!-- Audio unlock modal -->
+  <div id="audio-unlock" class="audio-unlock hidden" role="dialog" aria-label="Start birthday surprise">
+    <div class="audio-unlock-backdrop"></div>
+    <div class="audio-unlock-card glass">
+      <span class="audio-unlock-heart">❤️</span>
+      <p class="audio-unlock-text">Tap anywhere to begin your birthday surprise ❤️</p>
+      <span class="audio-unlock-hint">Tap to continue</span>
+    </div>
+  </div>
+
+  <main id="app">
+    <!-- SCREEN 1: Landing -->
+    <section id="screen-landing" class="screen screen-active" data-screen="landing">
+      <div class="landing-content">
+        <div class="hero-frame glass">
+          <div class="hero-glow"></div>
+          <img id="hero-image" src="" alt="My love" class="hero-image">
+        </div>
+        <h1 class="landing-title">
+          <span class="title-line">Happy Birthday</span>
+          <span class="title-line accent">Baby ❤️</span>
+        </h1>
+        <p class="landing-subtitle">Today is all about the most beautiful person in my world.</p>
+        <button id="btn-surprise" class="btn-glow" type="button">
+          <span class="btn-shimmer"></span>
+          <span class="btn-text">Open Your Surprise ✨</span>
+        </button>
+      </div>
+      <div class="scroll-hint" aria-hidden="true">
+        <span></span>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Photo Memory Journey -->
+    <section id="screen-memories" class="screen" data-screen="memories" hidden>
+      <div class="screen-inner">
+        <div class="memories-header">
+          <h2 class="section-title">Our Beautiful Memories</h2>
+          <p class="section-subtitle">Every picture tells our story</p>
+        </div>
+
+        <div id="memory-stage" class="memory-stage">
+          <div id="memory-collage" class="memory-collage"></div>
+          <p id="memory-caption" class="memory-caption"></p>
+          <p id="memory-hint" class="memory-hint">Tap anywhere to reveal more ✨</p>
+        </div>
+
+        <div class="memory-progress">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="progress-label" class="progress-label">0 / 0</span>
+        </div>
+
+        <button id="btn-letter" class="btn-glow btn-letter hidden" type="button">
+          <span class="btn-shimmer"></span>
+          <span class="btn-text">One Last Surprise 🎁</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Love Letter -->
+    <section id="screen-letter" class="screen" data-screen="letter" hidden>
+      <div class="screen-inner letter-scene">
+        <div id="letter-polaroids" class="letter-polaroids" aria-hidden="true"></div>
+        <div class="letter-container">
+          <div class="candle-glow candle-left" aria-hidden="true"></div>
+          <div class="candle-glow candle-right" aria-hidden="true"></div>
+          <article class="letter-paper">
+            <div class="letter-texture" aria-hidden="true"></div>
+            <header class="letter-header">
+              <span class="letter-stamp">💌</span>
+              <p class="letter-date">With all my love</p>
+            </header>
+            <button id="btn-letter-pause" class="btn-letter-pause hidden" type="button" aria-pressed="false">
+              <span class="btn-letter-pause-icon">⏸</span>
+              <span class="btn-letter-pause-label">Pause & Read</span>
+            </button>
+            <div id="letter-content" class="letter-content" aria-live="polite">
+              <span id="letter-cursor" class="letter-cursor" aria-hidden="true"></span>
+            </div>
+          </article>
+        </div>
+        <p id="letter-status" class="letter-status">Your letter is opening...</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Finale -->
+    <section id="screen-finale" class="screen" data-screen="finale" hidden>
+      <div class="finale-content">
+        <p class="finale-intro anim-fade-up">Once Again...</p>
+        <h2 class="finale-title anim-fade-up">Happy Birthday My Love ❤️</h2>
+        <div id="finale-collage" class="finale-collage anim-fade-up"></div>
+        <p class="finale-closing anim-fade-up">Forever Yours ❤️</p>
+      </div>
+      <div id="falling-hearts" class="falling-hearts" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>
